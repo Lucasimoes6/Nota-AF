@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Notas - Padrão Facens</title>
+    
+    <!-- Google Fonts: Montserrat (Títulos) e Roboto (Texto) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Cores Institucionais Facens (Aproximadas) */
+            --facens-blue: #002D5C; /* Azul Marinho Profundo */
+            --facens-cyan: #009FE3; /* Ciano/Azul Claro Vibrante */
+            --bg-body: #F4F6F9;     /* Cinza muito claro para fundo */
+            --white: #FFFFFF;
+            --text-dark: #333333;
+            --text-gray: #666666;
+            --danger: #D32F2F;
+            --success: #2E7D32;
+            
+            --radius: 8px;
+            --shadow: 0 4px 20px rgba(0, 45, 92, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* CABEÇALHO */
+        header {
+            background-color: var(--facens-blue);
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .header-content {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--white);
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: -0.5px;
+            /* Simulação textual do Logo */
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Detalhe do "F" estilizado (CSS Only) */
+        .brand span {
+            color: var(--facens-cyan);
+        }
+
+        .header-title {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: none; /* Esconde em mobile muito pequeno */
+        }
+
+        @media(min-width: 480px) { .header-title { display: block; } }
+
+        /* MAIN CONTAINER */
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        .card {
+            background-color: var(--white);
+            width: 100%;
+            max-width: 500px;
+            padding: 2.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border-top: 5px solid var(--facens-cyan); /* Detalhe visual topo */
+        }
+
+        h1 {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--facens-blue);
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            color: var(--text-gray);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        /* FORMULÁRIO */
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--facens-blue);
+            margin-bottom: 0.5rem;
+        }
+
+        .weight-badge {
+            background-color: #E3F2FD; /* Azul muito claro */
+            color: var(--facens-blue);
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-left: 8px;
+            font-weight: 500;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 1rem;
+            border: 1px solid #ddd;
+            border-radius: var(--radius);
+            background-color: #FAFAFA;
+            transition: all 0.3s ease;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--facens-cyan);
+            background-color: var(--white);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 159, 227, 0.15);
+        }
+
+        /* SWITCH / CHECKBOX */
+        .options-wrapper {
+            background-color: #F8F9FA;
+            padding: 15px;
+            border-radius: var(--radius);
+            margin: 1.5rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-left: 3px solid #ccc;
+        }
+        
+        .options-wrapper.active {
+            border-left-color: var(--facens-cyan);
+        }
+
+        .switch-label {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        /* Custom Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 24px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px; width: 18px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--facens-cyan); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* BOTÃO */
+        .btn-calc {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--facens-blue);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .btn-calc:hover {
+            background-color: #004080;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        /* ÁREA DE RESULTADO */
+        #result-area {
+            margin-top: 2rem;
+            display: none;
+            animation: slideUp 0.5s ease;
+        }
+
+        .result-box {
+            background-color: #F8F9FA;
+            border-left: 6px solid var(--facens-blue); /* Borda lateral grossa sugerida */
+            padding: 1.5rem;
+            border-radius: 4px; /* Levemente arredondado */
+            text-align: left;
+        }
+
+        .result-status {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            margin-bottom: 0.5rem;
+        }
+
+        .result-value {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--facens-blue);
+            line-height: 1.1;
+            margin-bottom: 0.8rem;
+        }
+
+        .result-text {
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            line-height: 1.5;
+        }
+
+        /* Cores de Estado */
+        .border-success { border-left-color: var(--success) !important; }
+        .text-success { color: var(--success) !important; }
+        
+        .border-danger { border-left-color: var(--danger) !important; }
+        .text-danger { color: var(--danger) !important; }
+
+        .border-info { border-left-color: var(--facens-cyan) !important; }
+        .text-info { color: var(--facens-cyan) !important; }
+
+        /* FOOTER */
+        footer {
+            background-color: var(--facens-blue);
+            color: rgba(255,255,255,0.6);
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.8rem;
+            margin-top: auto;
+            border-top: 3px solid var(--facens-cyan); /* Linha fina ciano */
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <!-- Simulação do Logo -->
+            <div class="brand">FACENS</div>
+            <div class="header-title">Portal Acadêmico</div>
+        </div>
+    </header>
+
+    <main>
+        <div class="card">
+            <h1>Simulador de Notas</h1>
+            <p class="subtitle">Insira suas notas parciais para calcular a nota necessária na AF.</p>
+
+            <form onsubmit="event.preventDefault(); calculate();">
+                <div class="input-group">
+                    <label>Nota AC1 <span class="weight-badge">15%</span></label>
+                    <input type="number" id="ac1" placeholder="0.00" step="0.01" min="0" max="10">
+                </div>
+
+                <div class="input-group">
+                    <label>Nota AC2 <span class="weight-badge">30%</span></label>
+                    <input type="number" id="ac2" placeholder="0.00" step="0.01" min="0" max="10">
+                </div>
+
+                <div class="input-group">
+                    <label>Nota AG <span class="weight-badge">10%</span></label>
+                    <input type="number" id="ag" placeholder="0.00" step="0.01" min="0" max="10">
+                </div>
+
+                <div class="options-wrapper" id="opt-wrapper">
+                    <span class="switch-label">Considerar arredondamento (4.76)?</span>
+                    <label class="switch">
+                        <input type="checkbox" id="chorinho" onchange="toggleHighlight()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-calc">Calcular Nota AF</button>
+            </form>
+
+            <div id="result-area"></div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2023 Facens - Faculdade de Engenharia de Sorocaba.<br>Ferramenta de uso acadêmico.</p>
+    </footer>
+
+    <script>
+        function toggleHighlight() {
+            const wrapper = document.getElementById('opt-wrapper');
+            const checkbox = document.getElementById('chorinho');
+            if (checkbox.checked) {
+                wrapper.classList.add('active');
+            } else {
+                wrapper.classList.remove('active');
+            }
+        }
+
+        function calculate() {
+            // Entradas
+            const ac1 = parseFloat(document.getElementById('ac1').value.replace(',', '.')) || 0;
+            const ac2 = parseFloat(document.getElementById('ac2').value.replace(',', '.')) || 0;
+            const ag = parseFloat(document.getElementById('ag').value.replace(',', '.')) || 0;
+            const useChorinho = document.getElementById('chorinho').checked;
+
+            // Constantes
+            const wAC1 = 0.15;
+            const wAC2 = 0.30;
+            const wAG  = 0.10;
+            const wAF  = 0.45;
+
+            // Cálculo Parcial
+            const currentScore = (ac1 * wAC1) + (ac2 * wAC2) + (ag * wAG);
+            
+            // Regra de Aprovação
+            const target = useChorinho ? 4.76 : 5.0;
+            
+            // Cálculo do Necessário
+            // (target - currentScore) / 0.45
+            const needed = (target - currentScore) / wAF;
+
+            // Renderização
+            const resultArea = document.getElementById('result-area');
+            let html = '';
+            let boxClass = 'result-box'; // Classe base
+            let valClass = 'result-value';
+
+            if (needed <= 0) {
+                // Aprovado
+                boxClass += ' border-success';
+                valClass += ' text-success';
+                html = `
+                    <div class="${boxClass}">
+                        <div class="result-status text-success">Situação Atual</div>
+                        <div class="${valClass}">Aprovado!</div>
+                        <p class="result-text">
+                            Sua média parcial é <strong>${currentScore.toFixed(2)}</strong>. 
+                            Você já atingiu a nota de corte (${target}) sem a avaliação final.
+                        </p>
+                    </div>
+                `;
+            } else if (needed > 10) {
+                // Reprovado
+                boxClass += ' border-danger';
+                valClass += ' text-danger';
+                html = `
+                    <div class="${boxClass}">
+                        <div class="result-status text-danger">Situação Crítica</div>
+                        <div class="${valClass}">Matematicamente Impossível</div>
+                        <p class="result-text">
+                            Sua soma atual é <strong>${currentScore.toFixed(2)}</strong>. 
+                            Mesmo tirando 10 na AF, sua média final não atingirá ${target}.
+                        </p>
+                    </div>
+                `;
+            } else {
+                // Necessário fazer prova
+                boxClass += ' border-info'; // Cor Ciano Facens
+                valClass += ' text-info';
+                
+                // Arredondamento seguro (sempre pra cima na 2a casa)
+                const afRounded = (Math.ceil(needed * 100) / 100).toFixed(2);
+                
+                html = `
+                    <div class="${boxClass}">
+                        <div class="result-status">Nota para a AF</div>
+                        <div class="${valClass}">${afRounded}</div>
+                        <p class="result-text">
+                            Com sua soma parcial de <strong>${currentScore.toFixed(2)}</strong>, 
+                            esta é a nota mínima necessária na prova final para atingir a média <strong>${target}</strong>.
+                        </p>
+                    </div>
+                `;
+            }
+
+            resultArea.innerHTML = html;
+            resultArea.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
